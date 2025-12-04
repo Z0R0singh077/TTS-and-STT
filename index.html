@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Text & Speech Tools</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #5b3fff, #3dc6ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3vh 4vw;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 2.5vh 3vw;
+      backdrop-filter: blur(10px);
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 2vh;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 3vh;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2vw;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 2vh 2vw;
+      min-width: 250px;
+      flex: 1 1 320px;
+    }
+
+    .card h2 {
+      margin-bottom: 1vh;
+    }
+
+    label {
+      display: block;
+      margin-top: 1vh;
+      margin-bottom: 0.5vh;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border-radius: 10px;
+      border: none;
+      padding: 10px;
+      resize: vertical;
+      font-size: 0.95rem;
+      background: rgba(255,255,255,0.9);
+      color: #333;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.9);
+      color: #333;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .range-row span {
+      font-size: 0.85rem;
+      min-width: 40px;
+      color: #fff;
+    }
+
+    button {
+      border: none;
+      padding: 10px 18px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-right: 10px;
+      margin-top: 10px;
+      transition: 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    #speakBtn {
+      background: #00ff8c;
+      color: #000;
+    }
+
+    #stopSpeakBtn {
+      background: #ff4c4c;
+      color: #fff;
+    }
+
+    #startSttBtn {
+      background: #00ff8c;
+      color: #000;
+    }
+
+    #stopSttBtn {
+      background: #ff4c4c;
+      color: #fff;
+    }
+
+    #copyTextBtn {
+      background: #ffffff;
+      color: #000;
+    }
+
+    #sttOutput {
+      margin-top: 1vh;
+      background: #ffffff;
+      color: #000;
+      padding: 10px;
+      min-height: 90px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 5px;
+    }
+
+    .listening {
+      box-shadow: 0 0 18px #00ff8c;
+      animation: pulse 0.9s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.07); }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 2vh 3vw;
+      }
+      .wrapper {
+        padding: 2vh 3vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Text & Speech Communication</h1>
+    <p class="subtitle">
+      Simple tools for Text → Speech and Speech → Text in one place.
+    </p>
+
+    <div class="grid">
+      <!-- Text to Speech Card -->
+      <div class="card">
+        <h2>🔊 Text to Speech</h2>
+        <label for="ttsText">Enter text</label>
+        <textarea id="ttsText" placeholder="Type something you want to hear..."></textarea>
+
+        <label for="voiceSelect">Voice</label>
+        <select id="voiceSelect">
+          <option>Loading voices...</option>
+        </select>
+
+        <label>Settings</label>
+        <div class="range-row">
+          <span>Rate</span>
+          <input type="range" id="rateRange" min="0.5" max="2" value="1" step="0.1" />
+          <span id="rateValue">1.0</span>
+        </div>
+        <div class="range-row">
+          <span>Pitch</span>
+          <input type="range" id="pitchRange" min="0" max="2" value="1" step="0.1" />
+          <span id="pitchValue">1.0</span>
+        </div>
+
+        <div>
+          <button id="speakBtn">▶ Speak</button>
+          <button id="stopSpeakBtn">⏹ Stop</button>
+        </div>
+        <p class="note">Works best in Chrome / Edge desktop.</p>
+      </div>
+
+      <!-- Speech to Text Card -->
+      <div class="card">
+        <h2>🎤 Speech to Text</h2>
+
+        <label for="sttLang">Language</label>
+        <select id="sttLang">
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ta-IN">Tamil</option>
+        </select>
+
+        <div style="margin-top: 1vh;">
+          <button id="startSttBtn">🎙 Start Listening</button>
+          <button id="stopSttBtn" disabled>⏹ Stop</button>
+          <button id="copyTextBtn">📋 Copy Text</button>
+        </div>
+
+        <div id="sttOutput">Click Start to begin speech recognition...</div>
+        <p class="note" id="sttNote">Ready. Works best in Chrome/Edge on desktop.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /************ TEXT TO SPEECH (TTS) ************/
+    const ttsText = document.getElementById("ttsText");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const rateRange = document.getElementById("rateRange");
+    const pitchRange = document.getElementById("pitchRange");
+    const rateValue = document.getElementById("rateValue");
+    const pitchValue = document.getElementById("pitchValue");
+    const speakBtn = document.getElementById("speakBtn");
+    const stopSpeakBtn = document.getElementById("stopSpeakBtn");
+
+    const synth = window.speechSynthesis;
+    let voices = [];
+    let utterance = new SpeechSynthesisUtterance();
+
+    function populateVoices() {
+      voices = synth.getVoices();
+      voiceSelect.innerHTML = "";
+      if (!voices.length) {
+        const opt = document.createElement("option");
+        opt.textContent = "No voices available";
+        voiceSelect.appendChild(opt);
+        return;
+      }
+      voices.forEach(function(voice, i) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = voice.name + " (" + voice.lang + ")";
+        voiceSelect.appendChild(opt);
+      });
+    }
+
+    populateVoices();
+    if (typeof speechSynthesis !== "undefined" && speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    rateRange.addEventListener("input", function() {
+      rateValue.textContent = rateRange.value;
+    });
+
+    pitchRange.addEventListener("input", function() {
+      pitchValue.textContent = pitchRange.value;
+    });
+
+    speakBtn.addEventListener("click", function() {
+      const text = ttsText.value.trim();
+      if (!text) return;
+
+      utterance.text = text;
+      const idx = parseInt(voiceSelect.value, 10);
+      if (voices[idx]) {
+        utterance.voice = voices[idx];
+      }
+
+      utterance.rate = parseFloat(rateRange.value);
+      utterance.pitch = parseFloat(pitchRange.value);
+
+      synth.cancel();
+      synth.speak(utterance);
+    });
+
+    stopSpeakBtn.addEventListener("click", function() {
+      synth.cancel();
+    });
+
+    /************ SPEECH TO TEXT (STT) – SIMPLE, STABLE VERSION ************/
+    const startSttBtn = document.getElementById("startSttBtn");
+    const stopSttBtn = document.getElementById("stopSttBtn");
+    const sttOutput = document.getElementById("sttOutput");
+    const sttLang = document.getElementById("sttLang");
+    const copyTextBtn = document.getElementById("copyTextBtn");
+    const sttNote = document.getElementById("sttNote");
+
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition = null;
+
+    if (!SpeechRecognition) {
+      sttOutput.textContent = "Speech Recognition not supported in this browser.";
+      startSttBtn.disabled = true;
+      stopSttBtn.disabled = true;
+      copyTextBtn.disabled = true;
+      sttNote.textContent = "Use desktop Google Chrome or Microsoft Edge.";
+    } else {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;      // one phrase at a time (more stable)
+      recognition.interimResults = false;  // only final result
+      recognition.lang = sttLang.value;
+
+      recognition.onstart = function() {
+        startSttBtn.disabled = true;
+        stopSttBtn.disabled = false;
+        startSttBtn.classList.add("listening");
+        sttOutput.textContent = "Listening...";
+        sttNote.textContent = "🎙 Listening... Speak into your mic.";
+      };
+
+      recognition.onresult = function(event) {
+        // Take the first (most confident) result
+        const transcript = event.results[0][0].transcript;
+        sttOutput.textContent = transcript;
+      };
+
+      recognition.onerror = function(event) {
+        console.log("STT error:", event.error);
+        startSttBtn.disabled = false;
+        stopSttBtn.disabled = true;
+        startSttBtn.classList.remove("listening");
+
+        var msg = "Error: " + event.error + ". Try again.";
+        if (event.error === "not-allowed" || event.error === "permission-denied") {
+          msg = "Microphone permission denied. Allow it in browser settings.";
+        } else if (event.error === "no-speech") {
+          msg = "No speech detected. Speak clearly and closer to the mic.";
+        } else if (event.error === "audio-capture") {
+          msg = "No microphone found or it is in use.";
+        }
+        sttNote.textContent = msg;
+      };
+
+      recognition.onend = function() {
+        // Called when recognition stops (after speaking or manual stop)
+        startSttBtn.disabled = false;
+        stopSttBtn.disabled = true;
+        startSttBtn.classList.remove("listening");
+
+        if (!sttOutput.textContent || sttOutput.textContent === "Listening...") {
+          sttNote.textContent = "No speech captured. Click Start and try again.";
+        } else {
+          sttNote.textContent = "✅ Done. You can copy or Start again.";
+        }
+      };
+
+      startSttBtn.addEventListener("click", function() {
+        sttOutput.textContent = "Listening...";
+        sttNote.textContent = "🎙 Listening...";
+        recognition.lang = sttLang.value;
+        try {
+          recognition.start();
+        } catch (e) {
+          // Sometimes start() throws if it's already running – ignore quietly
+          console.log("start error:", e);
+        }
+      });
+
+      stopSttBtn.addEventListener("click", function() {
+        try {
+          recognition.stop();
+        } catch (e) {
+          console.log("stop error:", e);
+        }
+      });
+
+      sttLang.addEventListener("change", function() {
+        if (recognition) {
+          recognition.lang = sttLang.value;
+        }
+      });
+    }
+
+    // Copy text button
+    copyTextBtn.addEventListener("click", function() {
+      const text = sttOutput.textContent.trim();
+      if (!text || text === "Click Start to begin speech recognition..." || text === "Listening...") {
+        return;
+      }
+      if (!navigator.clipboard) {
+        sttNote.textContent = "Clipboard not available in this browser.";
+        return;
+      }
+      navigator.clipboard.writeText(text)
+        .then(function() {
+          sttNote.textContent = "✅ Text copied to clipboard.";
+        })
+        .catch(function() {
+          sttNote.textContent = "Failed to copy text.";
+        });
+    });
+  </script>
+</body>
+</html>
